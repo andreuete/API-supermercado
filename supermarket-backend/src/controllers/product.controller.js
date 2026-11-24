@@ -11,8 +11,21 @@ async function createProduct(req, res, next) {
 
 async function getProducts(req, res, next) {
   try {
-    const products = await productService.getProducts();
-    res.json({ success: true, count: products.length, data: products });
+    const result = await productService.getProducts(req.query);
+    if (Array.isArray(result)) {
+      return res.json({ success: true, count: result.length, data: result });
+    }
+    res.json({
+      success: true,
+      count: result.total,
+      data: {
+        items: result.items,
+        page: result.page,
+        pageSize: result.pageSize,
+        total: result.total,
+        totalPages: result.totalPages
+      }
+    });
   } catch (error) {
     next(error);
   }
@@ -36,10 +49,32 @@ async function getProductBySlug(req, res, next) {
   }
 }
 
+async function getActiveProductBySlug(req, res, next) {
+  try {
+    const product = await productService.getActiveProductBySlug(req.params.slug);
+    res.json({ success: true, data: product });
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function getActiveProducts(req, res, next) {
   try {
-    const products = await productService.getActiveProducts();
-    res.json({ success: true, count: products.length, data: products });
+    const result = await productService.getActiveProducts(req.query);
+    if (Array.isArray(result)) {
+      return res.json({ success: true, count: result.length, data: result });
+    }
+    res.json({
+      success: true,
+      count: result.total,
+      data: {
+        items: result.items,
+        page: result.page,
+        pageSize: result.pageSize,
+        total: result.total,
+        totalPages: result.totalPages
+      }
+    });
   } catch (error) {
     next(error);
   }
@@ -147,6 +182,7 @@ module.exports = {
   getProductById,
   getById: getProductById,
   getProductBySlug,
+  getActiveProductBySlug,
   getBySlug: getProductBySlug,
   getActiveProducts,
   updateProduct,

@@ -67,6 +67,11 @@ const productSchema = new mongoose.Schema(
 // Índices para búsqueda/filtrado en tienda
 productSchema.index({ "category.id": 1 });
 productSchema.index({ "brand.id": 1 });
+productSchema.index({ "variants.price": 1 });
+productSchema.index({ is_active: 1, deleted_at: 1, "category.id": 1 });
+productSchema.index({ is_active: 1, deleted_at: 1, "brand.id": 1 });
+productSchema.index({ is_active: 1, deleted_at: 1, "variants.price": 1 });
+productSchema.index({ name: "text" }, { name: "product_name_text" });
 productSchema.index({ "variants.sku": 1 }, { unique: true, sparse: true });
 
 productSchema.plugin(slugPlugin, { sourceField: "name" });

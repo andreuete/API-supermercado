@@ -1,11 +1,15 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
+import StorefrontLayout from '../components/storefront/StorefrontLayout'
 import { FormSkeleton } from '../components/Skeleton'
 import { useAuth } from '../context/AuthContext'
 import Login from '../pages/Login'
 import ProtectedRoute from './ProtectedRoute'
 
+const Home = lazy(() => import('../pages/storefront/Home'))
+const Shop = lazy(() => import('../pages/storefront/Shop'))
+const StoreProductDetails = lazy(() => import('../pages/storefront/ProductDetails'))
 const ProductList = lazy(() => import('../pages/product/List'))
 const ProductCreate = lazy(() => import('../pages/product/Create'))
 const ProductEdit = lazy(() => import('../pages/product/Edit'))
@@ -32,12 +36,18 @@ export default function AppRoutes() {
 
   return <Suspense fallback={<div className="mx-auto max-w-4xl p-8"><div className="panel"><FormSkeleton /></div></div>}>
     <Routes>
+      <Route element={<StorefrontLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/shop/:slug" element={<StoreProductDetails />} />
+      </Route>
       <Route
         path="/login"
-        element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
+        element={isAuthenticated ? <Navigate to="/admin" replace /> : <Login />}
       />
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-        <Route path="/" element={<ProductList />} />
+        <Route path="/admin" element={<ProductList />} />
+        <Route path="/products" element={<Navigate to="/admin" replace />} />
         <Route path="/products/new" element={<ProductCreate />} />
         <Route path="/products/:id/edit" element={<ProductEdit />} />
         <Route path="/products/:id" element={<ProductDetail />} />
@@ -57,8 +67,8 @@ export default function AppRoutes() {
         <Route path="/roles" element={<ProtectedRoute permission="roles:read"><RoleList /></ProtectedRoute>} />
         <Route path="/roles/new" element={<ProtectedRoute permission="roles:write"><RoleCreate /></ProtectedRoute>} />
         <Route path="/roles/:id/edit" element={<ProtectedRoute permission="roles:write"><RoleEdit /></ProtectedRoute>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </Suspense>
 }

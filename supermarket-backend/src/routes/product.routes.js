@@ -65,6 +65,7 @@ router.get("/", controller.getProducts);
 router.get("/is-active", controller.getActiveProducts);
 router.get("/isActive", controller.getActiveProducts);
 router.get("/active", controller.getActiveProducts);
+router.get("/store/slug/:slug", controller.getActiveProductBySlug);
 
 /**
  * @swagger

@@ -42,6 +42,6 @@ export default function Detail() {
       {fields.map(([label, value, Icon]) => <div key={label} className="rounded-xl border border-slate-100 p-4"><div className="flex items-center gap-2 text-xs font-semibold text-slate-400"><Icon size={14} />{label}</div><div className="mt-2 break-words text-sm font-bold text-slate-800">{String(value ?? '—')}</div></div>)}
     </div>
     <div className="rounded-xl bg-slate-50 p-5"><h3 className="text-sm font-bold">Descripción</h3><p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{product.description || 'No hay una descripción para este producto.'}</p></div>
-    <Link to="/" className="btn-secondary mt-6"><ArrowLeft size={16} /> Volver al inventario</Link>
+    <Link to="/admin" className="btn-secondary mt-6"><ArrowLeft size={16} /> Volver al inventario</Link>
   </div>
 }

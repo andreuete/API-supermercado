@@ -35,7 +35,7 @@ export default function Edit() {
 
   const save = useCallback(async (payload) => {
     await updateProduct(id, payload)
-    navigate('/')
+    navigate('/admin')
   }, [id, navigate, updateProduct])
   const form = useProductForm({ initialValues: product, mode: 'edit', save })
 

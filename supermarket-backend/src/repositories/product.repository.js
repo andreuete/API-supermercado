@@ -29,8 +29,28 @@ class ProductRepository {
     return Product.findOne({ slug });
   }
 
+  async findActiveBySlug(slug) {
+    return Product.findOne({ slug, is_active: true, deleted_at: null });
+  }
+
   async findActive() {
     return Product.find({ is_active: true, deleted_at: null }).sort({ created_at: -1, _id: -1 });
+  }
+
+  async findCatalog(filter, { page, pageSize, sort }) {
+    const skip = (page - 1) * pageSize;
+    const [items, total] = await Promise.all([
+      Product.find(filter).sort(sort).skip(skip).limit(pageSize).lean(),
+      Product.countDocuments(filter)
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize)
+    };
   }
 
   async updateById(id, data) {

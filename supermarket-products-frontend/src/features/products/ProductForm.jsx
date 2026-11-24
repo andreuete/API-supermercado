@@ -300,7 +300,7 @@ export default function ProductForm({
       </div>
 
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
-        <Link to="/" className="btn-secondary">
+        <Link to="/admin" className="btn-secondary">
           <ArrowLeft size={16} /> Volver al inventario
         </Link>
         <button

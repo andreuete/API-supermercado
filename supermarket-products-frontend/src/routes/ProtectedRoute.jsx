@@ -14,7 +14,7 @@ export default function ProtectedRoute({ children, permission }) {
       <section className="panel p-8 text-center">
         <h1 className="text-xl font-bold">Acceso denegado</h1>
         <p className="mt-3 text-sm text-slate-500">Tu usuario no tiene permisos para acceder a esta sección.</p>
-        <Link to="/" className="btn-primary mt-6">Volver al inventario</Link>
+        <Link to="/admin" className="btn-primary mt-6">Volver al inventario</Link>
       </section>
     </main>
   }

@@ -3,6 +3,7 @@ const productRepository = require("../repositories/product.repository");
 const imageService = require("./image.service");
 const { generateSlug } = require("../utils/slug");
 const { assertNoReferences } = require("../utils/referentialIntegrity");
+const { buildCatalogQuery, hasCatalogQuery } = require("../utils/catalogQuery");
 
 function validateId(id) {
   if (!id || !mongoose.Types.ObjectId.isValid(id)) {
@@ -44,8 +45,10 @@ async function createProduct(data) {
   return product;
 }
 
-async function getProducts(filter) {
-  return productRepository.findAll(filter);
+async function getProducts(query = {}) {
+  if (!hasCatalogQuery(query)) return productRepository.findAll();
+  const options = buildCatalogQuery(query);
+  return productRepository.findCatalog(options.filter, options);
 }
 
 async function getProductById(id) {
@@ -77,8 +80,21 @@ async function getProductBySlug(slug) {
   return product;
 }
 
-async function getActiveProducts() {
-  return productRepository.findActive();
+async function getActiveProductBySlug(slug) {
+  validateSlugFormat(slug);
+  const product = await productRepository.findActiveBySlug(slug.trim().toLowerCase());
+  if (!product) {
+    const error = new Error("Producto no encontrado");
+    error.statusCode = 404;
+    throw error;
+  }
+  return product;
+}
+
+async function getActiveProducts(query = {}) {
+  if (!hasCatalogQuery(query)) return productRepository.findActive();
+  const options = buildCatalogQuery(query, { activeOnly: true });
+  return productRepository.findCatalog(options.filter, options);
 }
 
 async function updateProduct(id, data) {
@@ -191,6 +207,7 @@ module.exports = {
   getById: getProductById,
   getProductBySlug,
   getBySlug: getProductBySlug,
+  getActiveProductBySlug,
   getActiveProducts,
   isActive: getActiveProducts,
   updateProduct,

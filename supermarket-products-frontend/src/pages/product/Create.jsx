@@ -10,7 +10,7 @@ export default function Create() {
 
   const save = useCallback(async (payload) => {
     await createProduct(payload)
-    navigate('/')
+    navigate('/admin')
   }, [createProduct, navigate])
   const form = useProductForm({ mode: 'create', save })
 

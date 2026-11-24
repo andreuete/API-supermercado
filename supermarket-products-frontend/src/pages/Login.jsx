@@ -20,7 +20,7 @@ export default function Login() {
     try {
       await login(email, password)
       const requestedPath = location.state?.from
-      navigate(requestedPath?.pathname ? `${requestedPath.pathname}${requestedPath.search || ''}` : '/', { replace: true })
+      navigate(requestedPath?.pathname ? `${requestedPath.pathname}${requestedPath.search || ''}` : '/admin', { replace: true })
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {

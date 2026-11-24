@@ -56,7 +56,7 @@ export default function AppLayout() {
       </NavLink>
       <div className="mt-12 px-3 text-xs font-semibold tracking-wide text-slate-400">Secciones</div>
       <nav className="mt-3 space-y-1">
-        <NavLink to="/" end className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500 hover:bg-slate-50'}`}><LayoutDashboard size={18} /> Inventario</NavLink>
+        <NavLink to="/admin" end className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500 hover:bg-slate-50'}`}><LayoutDashboard size={18} /> Inventario</NavLink>
         <NavLink to="/brands" className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500 hover:bg-slate-50'}`}><Tags size={18} /> Marcas</NavLink>
         <NavLink to="/categories" className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500 hover:bg-slate-50'}`}><Boxes size={18} /> Categorías</NavLink>
         <NavLink to="/variants" className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500 hover:bg-slate-50'}`}><Package size={18} /> Variantes</NavLink>
@@ -88,7 +88,7 @@ export default function AppLayout() {
         </div>
       </header>
       <nav aria-label="Secciones" className="mx-4 mt-3 grid grid-cols-3 gap-2 lg:hidden">
-        <NavLink to="/" end className={({ isActive }) => `rounded-xl px-2 py-2 text-center text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500'}`}>Productos</NavLink>
+        <NavLink to="/admin" end className={({ isActive }) => `rounded-xl px-2 py-2 text-center text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500'}`}>Productos</NavLink>
         <NavLink to="/brands" className={({ isActive }) => `rounded-xl px-2 py-2 text-center text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500'}`}>Marcas</NavLink>
         <NavLink to="/categories" className={({ isActive }) => `rounded-xl px-2 py-2 text-center text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500'}`}>Categorías</NavLink>
         <NavLink to="/variants" className={({ isActive }) => `rounded-xl px-2 py-2 text-center text-sm font-semibold ${isActive ? 'bg-emerald-50 text-brand' : 'text-slate-500'}`}>Variantes</NavLink>

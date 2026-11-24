@@ -280,7 +280,7 @@ Entidad central del catálogo que agrupa la información principal del producto,
 
 - **Modelo:** `Product` (`src/models/product.model.js`)
 - **Generación de slug:** A partir de `name`.
-- **Índices:** `category.id` (1), `brand.id` (1), `variants.sku` (1, único y sparse).
+- **Índices:** `category.id` (1), `brand.id` (1), `variants.price` (1), texto de `name` y `variants.sku` (1, único y sparse).
 
 | Campo | Tipo | Requerido | Descripción |
 | --- | --- | --- | --- |
@@ -337,7 +337,8 @@ Todos los endpoints principales disponen de soporte para CRUD completo, validaci
 | Método | Endpoint | Descripción |
 | --- | --- | --- |
 | `GET` | `/api/products` | Lista todos los productos. |
-| `GET` | `/api/products/is-active` | Lista únicamente los productos activos y no eliminados. |
+| `GET` | `/api/products/is-active` | Lista productos activos y no eliminados; acepta filtros y paginación. |
+| `GET` | `/api/products/store/slug/:slug` | Consulta un producto activo por slug para la tienda. |
 | `GET` | `/api/products/:id` | Consulta un producto por su `ObjectId`. |
 | `GET` | `/api/products/slug/:slug` | Consulta un producto por su `slug`. |
 | `POST` | `/api/products` | Crea un nuevo producto (validado con Zod). |
@@ -347,6 +348,14 @@ Todos los endpoints principales disponen de soporte para CRUD completo, validaci
 | `PATCH` | `/api/products/:id/status` | Actualiza el estado (`published`, `draft`, `archived`, `inactive`). |
 | `PATCH` | `/api/products/:id/is-active` | Alterna o actualiza el flag booleano de `is_active`. |
 | `DELETE` | `/api/products/:id` | Elimina lógicamente el producto. |
+
+Los listados aceptan parámetros combinables, tanto repetidos como en una sola consulta:
+
+```text
+GET /api/products/is-active?category=<id>&brand=<id>&q=leche&minPrice=1&maxPrice=5&page=1&pageSize=12
+```
+
+`category` y `brand` aceptan IDs, slugs o nombres; `q` busca en el nombre del producto; `minPrice` y `maxPrice` filtran precios de variantes. También se admiten `sort=newest|price_asc|price_desc|name_asc`. Las consultas paginadas devuelven `data.items`, `page`, `pageSize`, `total` y `totalPages`. Las listas sin parámetros conservan el formato anterior.
 
 ### 🔢 Variantes de Producto (`/api/products/:productId/variants`)
 | Método | Endpoint | Descripción |
@@ -433,6 +442,9 @@ Todos los endpoints principales disponen de soporte para CRUD completo, validaci
 
 ## ✨ Funcionalidades Destacadas del Frontend
 
+- **Tienda pública:** Inicio con carruseles de categorías y marcas, catálogo filtrable, búsqueda, paginación y detalle con galería y selección de variantes. El carrito queda para una fase posterior.
+- **URL compartible:** Categoría, marca, precios, búsqueda y página quedan sincronizados con la URL; los cambios de consulta cancelan peticiones anteriores.
+- **Panel de gestión protegido:** Acceso al inventario y herramientas CRUD desde `/admin`.
 - **Gestión CRUD Completa:** Interfaz intuitiva para listar, crear, editar y visualizar el detalle de productos.
 - **Búsqueda y Filtrado Dinámico:** Búsqueda en tiempo real por texto, filtros por estado (`published`, `draft`, etc.) y paginación rápida.
 - **Gestión Avanzada de Estados:** Alternancia directa de disponibilidad (`is_active`), modificación de estados funcionales y operaciones de borrado lógico con opción de restauración inmediata.
