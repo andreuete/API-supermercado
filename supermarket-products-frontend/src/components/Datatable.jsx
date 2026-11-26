@@ -36,7 +36,8 @@ export default function Datatable({ products = [], loading, onSoftDelete, onRest
   const filtered = useMemo(() => {
     const q = search.toLocaleLowerCase().trim()
     return products.filter((p) => {
-      const matches = !q || [p.name, getCategoryName(p), getBrandName(p), p.slug].some((v) => String(v || '').toLocaleLowerCase().includes(q))
+      const variantSkus = Array.isArray(p.variants) ? p.variants.map((variant) => variant.sku) : []
+      const matches = !q || [p.name, p.description, getCategoryName(p), getBrandName(p), p.slug, ...variantSkus].some((v) => String(v || '').toLocaleLowerCase().includes(q))
       const deleted = isDeleted(p)
       const matchesStatus = status === 'all' || (status === 'active' && !deleted && isActive(p)) || (status === 'inactive' && !deleted && !isActive(p)) || (status === 'deleted' && deleted)
       return matches && matchesStatus

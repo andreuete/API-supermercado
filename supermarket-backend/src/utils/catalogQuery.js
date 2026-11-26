@@ -15,7 +15,7 @@ const catalogKeys = new Set([
   "sort"
 ]);
 
-function queryValues(value, key) {
+function  queryValues(value, key) {
   if (value === undefined || value === null || value === "") return [];
   const values = Array.isArray(value) ? value : [value];
   return values.flatMap((item) => {
@@ -80,6 +80,24 @@ function exactMatchCondition(path, values) {
   return conditions.length === 1 ? conditions[0] : { $or: conditions };
 }
 
+function partialSearchCondition(search) {
+  const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(escapedSearch, "i");
+
+  return {
+    $or: [
+      { name: pattern },
+      { slug: pattern },
+      { description: pattern },
+      { "category.name": pattern },
+      { "category.slug": pattern },
+      { "brand.name": pattern },
+      { "brand.slug": pattern },
+      { "variants.sku": pattern }
+    ]
+  };
+}
+
 function hasCatalogQuery(query = {}) {
   return Object.keys(query).some((key) => catalogKeys.has(key));
 }
@@ -95,7 +113,7 @@ function buildCatalogQuery(query = {}, { activeOnly = false } = {}) {
   if (brands.length) conditions.push(exactMatchCondition("brand", brands));
 
   const search = queryValues(query.q ?? query.search, "q").join(" ").slice(0, 100).trim();
-  if (search) conditions.push({ $text: { $search: search } });
+  if (search) conditions.push(partialSearchCondition(search));
 
   const minPrice = readPrice(query.minPrice ?? query.min_price, "minPrice");
   const maxPrice = readPrice(query.maxPrice ?? query.max_price, "maxPrice");
