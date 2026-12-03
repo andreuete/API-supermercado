@@ -47,7 +47,7 @@ async function createProduct(data) {
 
 async function getProducts(query = {}) {
   if (!hasCatalogQuery(query)) return productRepository.findAll();
-  const options = buildCatalogQuery(query);
+  const options = await buildCatalogQuery(query);
   return productRepository.findCatalog(options.filter, options);
 }
 
@@ -93,7 +93,7 @@ async function getActiveProductBySlug(slug) {
 
 async function getActiveProducts(query = {}) {
   if (!hasCatalogQuery(query)) return productRepository.findActive();
-  const options = buildCatalogQuery(query, { activeOnly: true });
+  const options = await buildCatalogQuery(query, { activeOnly: true });
   return productRepository.findCatalog(options.filter, options);
 }
 

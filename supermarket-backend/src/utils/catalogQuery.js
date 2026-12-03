@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const Category = require("../models/category.model");
 
 const catalogKeys = new Set([
   "category",
@@ -80,6 +81,61 @@ function exactMatchCondition(path, values) {
   return conditions.length === 1 ? conditions[0] : { $or: conditions };
 }
 
+async function categoryMatchCondition(values) {
+  const ids = new Set();
+  const unresolvedNames = [];
+  const categories = await Category.find({})
+    .select("_id parent_id name slug")
+    .lean();
+  const byId = new Map(categories.map((category) => [category._id.toString(), category]));
+  const childrenByParent = new Map();
+
+  categories.forEach((category) => {
+    if (!category.parent_id) return;
+    const parentId = category.parent_id.toString();
+    if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, []);
+    childrenByParent.get(parentId).push(category._id.toString());
+  });
+
+  values.forEach((value) => {
+    let category = null;
+
+    if (mongoose.Types.ObjectId.isValid(value)) {
+      category = byId.get(value);
+    } else {
+      const normalizedValue = value.trim().toLowerCase();
+      category = categories.find((item) =>
+        item.slug?.toLowerCase() === normalizedValue ||
+        item.name?.trim().toLowerCase() === normalizedValue
+      );
+    }
+
+    if (!category) {
+      unresolvedNames.push(value);
+      return;
+    }
+
+    const frontier = [category._id.toString()];
+    while (frontier.length) {
+      const id = frontier.shift();
+      if (ids.has(id)) continue;
+      ids.add(id);
+      frontier.push(...(childrenByParent.get(id) || []));
+    }
+  });
+
+  const conditions = [];
+  if (ids.size) {
+    conditions.push({ "category.id": { $in: [...ids].map((id) => new mongoose.Types.ObjectId(id)) } });
+  }
+  if (unresolvedNames.length) {
+    conditions.push(exactMatchCondition("category", unresolvedNames));
+  }
+
+  if (!conditions.length) return {};
+  return conditions.length === 1 ? conditions[0] : { $or: conditions };
+}
+
 function partialSearchCondition(search) {
   const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pattern = new RegExp(escapedSearch, "i");
@@ -102,12 +158,12 @@ function hasCatalogQuery(query = {}) {
   return Object.keys(query).some((key) => catalogKeys.has(key));
 }
 
-function buildCatalogQuery(query = {}, { activeOnly = false } = {}) {
+async function buildCatalogQuery(query = {}, { activeOnly = false } = {}) {
   const conditions = [];
   if (activeOnly) conditions.push({ is_active: true, deleted_at: null });
 
   const categories = queryValues(query.category, "category");
-  if (categories.length) conditions.push(exactMatchCondition("category", categories));
+  if (categories.length) conditions.push(await categoryMatchCondition(categories));
 
   const brands = queryValues(query.brand, "brand");
   if (brands.length) conditions.push(exactMatchCondition("brand", brands));

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Package, ShoppingBasket } from 'lucide-react'
 import storefrontService, { getStorefrontErrorMessage } from '../../services/storefrontService'
+import ProductAssistant from '../../components/storefront/ProductAssistant'
 
 const money = (value) => Number(value).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
 const activeProduct = (product) => product?.is_active !== false && !product?.deleted_at
@@ -132,5 +133,6 @@ export default function ProductDetails() {
         </div>
       </section>
     </div>
+    <ProductAssistant key={product._id || product.slug} product={product} />
   </div>
 }
